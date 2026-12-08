@@ -2,7 +2,7 @@
    - 첫 방문에 앱 껍데기 전체를 미리 저장해 인터넷 없이도 100% 열림
    - 화면 이동은 네트워크 우선(3초 뒤 저장본), 나머지는 저장본 먼저 + 뒤에서 갱신
    - PDF는 열 때 저장해 두고, 인터넷이 없으면 저장본으로 보여 줌 */
-const VERSION = 'dok-workbook-v1.0.1';
+const VERSION = 'dok-workbook-v1.0.2';
 const PREFIX = 'dok-workbook-';
 const CORE = [
   './',
@@ -25,7 +25,9 @@ const CORE = [
 self.addEventListener('install', function(event){
   event.waitUntil(
     caches.open(VERSION).then(function(cache){
-      return cache.addAll(CORE);
+      /* HTTP 캐시에 남은 옛 파일을 쓰지 않도록 새로 받아 옵니다 */
+      const fresh = CORE.map(function(u){ return new Request(u, { cache: 'reload' }); });
+      return cache.addAll(fresh);
     }).then(function(){
       return self.skipWaiting();
     }).catch(function(){
