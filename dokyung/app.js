@@ -978,12 +978,17 @@ function buildBooks(){
     '<div class="card certcard" id="certCard">' +
       '<h3 class="cardtitle">🏆 100쪽 완주 상장 <small id="certLine">0 / 10권</small></h3>' +
       '<p class="sectlead" id="certMsg">한 권을 끝낼 때마다 완주 도장을 찍어요.</p>' +
-      '<div class="bars" id="certBars"></div>' +
+      '<div class="certgrid" id="certBars"></div>' +
     '</div>' +
     '<h3 class="secttl">권별로 풀어 봐요</h3>' +
     '<p class="sectlead">Day 줄을 누르면 그날 공부한 표시가 돼요. PDF는 인터넷 없이도 한 번 열면 저장돼요.</p>' +
     '<div class="volgrid">' + cards + '</div>';
 
+  p.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const day = e.target.closest('[data-vday]');
+    if(day){ e.preventDefault(); day.click(); }
+  });
   p.addEventListener('click', function(e){
     const day = e.target.closest('[data-vday]');
     if(day){
@@ -1087,6 +1092,10 @@ function buildHome(){
   });
 }
 
+function shortLabel(it){
+  const parts = String(it.label || '').split(' · ');
+  return parts[parts.length - 1];
+}
 function nextItem(){
   for(let i = 0; i < PRIORITY.length; i++){
     const area = PRIORITY[i];
@@ -1221,7 +1230,7 @@ function refresh(){
     const it = nextItem();
     if(it){
       nc.innerHTML = '<span class="nem">' + (AREAS[it.area] ? AREAS[it.area].emoji : '⭐') + '</span>' +
-        '<span class="ntx"><small>이어서 하기 · ' + esc((AREAS[it.area] && AREAS[it.area].name) || '') + '</small><b>' + esc(it.label) + '</b></span>' +
+        '<span class="ntx"><small>이어서 하기 · ' + esc((AREAS[it.area] && AREAS[it.area].name) || '') + '</small><b>' + esc(shortLabel(it)) + '</b></span>' +
         '<span class="ngo">시작</span>';
     }else{
       nc.innerHTML = '<span class="nem">🏆</span><span class="ntx"><small>완주</small><b>모든 별을 다 모았어요!</b></span><span class="ngo">축하</span>';
@@ -1272,9 +1281,8 @@ function refresh(){
     const cb = $('#certBars');
     if(cb){
       cb.innerHTML = VOLUMES.map(function(v){
-        return '<div class="barrow" data-g="' + v.n + '"><span class="bl">' + v.n + '권</span>' +
-          '<span class="bar"><i style="width:' + (isDone('vol', String(v.n)) ? 100 : 0) + '%"></i></span>' +
-          '<span class="bn">' + (isDone('vol', String(v.n)) ? '완주' : '-') + '</span></div>';
+        const on = isDone('vol', String(v.n));
+        return '<span class="certchip' + (on ? ' on' : '') + '"><b>' + v.n + '권</b>' + (on ? '완주' : '도전') + '</span>';
       }).join('');
     }
   }
