@@ -478,6 +478,7 @@ function solveCard(card, btn, area){
   if(head && !head.querySelector('.q-check')){
     const s = document.createElement('span');
     s.className = 'q-check';
+    s.setAttribute('aria-hidden', 'true');
     s.textContent = '✓';
     head.appendChild(s);
   }
@@ -497,6 +498,7 @@ function finishOrder(card){
   if(head && !head.querySelector('.q-check')){
     const s = document.createElement('span');
     s.className = 'q-check';
+    s.setAttribute('aria-hidden', 'true');
     s.textContent = '✓';
     head.appendChild(s);
   }
@@ -600,7 +602,7 @@ function buildHangeul(){
           ' data-area="' + g.area + '" data-id="' + it.id + '" aria-pressed="false">' +
           '<span class="wce">' + it.emoji + '</span><span class="wcw">' + esc(it.word) + '</span>' +
           (it.batchim ? '<span class="wcb">받침 ' + it.batchim + '</span>' : '') +
-          '<span class="wctick">✓</span></button>';
+          '<span class="wctick" aria-hidden="true">✓</span></button>';
       }).join('') + '</div></div>';
   });
   const quiz = setFor('hgq').concat(setFor('hgo'));
@@ -1141,7 +1143,7 @@ function renderVolStrip(){
   if(!box) return;
   box.innerHTML = VOLUMES.map(function(v){
     const done = isDone('vol', String(v.n));
-    return '<button class="volmini' + (done ? ' done' : '') + '" data-goto="books"><b>' + (done ? '✅' : v.n + '권') + '</b><span>' + (done ? '완주' : '도전') + '</span></button>';
+    return '<button class="volmini' + (done ? ' done' : '') + '" data-goto="books"><b>' + v.n + '권</b><span>' + (done ? '완주 ✅' : '도전') + '</span></button>';
   }).join('');
   $$('[data-goto]', box).forEach(function(b){
     b.addEventListener('click', function(){ audio(); activate('books'); window.scrollTo({ top: 0, behavior: 'smooth' }); });

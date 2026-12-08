@@ -2,7 +2,7 @@
    - 첫 방문에 앱 껍데기 전체를 미리 저장해 인터넷 없이도 100% 열림
    - 화면 이동은 네트워크 우선(3초 뒤 저장본), 나머지는 저장본 먼저 + 뒤에서 갱신
    - PDF는 열 때 저장해 두고, 인터넷이 없으면 저장본으로 보여 줌 */
-const VERSION = 'dok-workbook-v1.0.2';
+const VERSION = 'dok-workbook-v1.0.3';
 const PREFIX = 'dok-workbook-';
 const CORE = [
   './',
@@ -70,7 +70,7 @@ function networkFirst(req, fallback){
         resolve(hit || fetch(req).catch(function(){ return Response.error(); }));
       });
     }, 3000);
-    fetch(req).then(function(res){
+    fetch(req, { cache: 'no-cache' }).then(function(res){
       if(settled) return;
       settled = true;
       clearTimeout(timer);
@@ -94,7 +94,7 @@ function networkFirst(req, fallback){
 /* 저장본 먼저 보여 주고, 뒤에서 새 파일로 갱신 */
 function cacheFirst(req){
   return caches.match(req).then(function(hit){
-    const net = fetch(req).then(function(res){ return putInCache(req, res); }).catch(function(){ return null; });
+    const net = fetch(req, { cache: 'no-cache' }).then(function(res){ return putInCache(req, res); }).catch(function(){ return null; });
     if(hit) return hit;
     return net.then(function(res){
       if(res) return res;
