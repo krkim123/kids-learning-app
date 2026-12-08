@@ -1064,6 +1064,14 @@ function buildHome(){
         '<div class="ringtxt"><b id="dashPct">0%</b><span>완주</span></div>' +
       '</div>' +
       '<div class="dash-copy"><h2>오늘도 탐험 시작!</h2><p id="dashLine">별을 모아 도장판을 채워요</p></div>' +
+      '<svg class="hero-dino" viewBox="0 0 72 72" aria-hidden="true">' +
+        '<g stroke="#2f6d33" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
+          '<path d="M19 24l5-9 6 9z" fill="#9ccc65"/><path d="M31 18l6-10 6 11z" fill="#9ccc65"/><path d="M43 22l8-8 4 10z" fill="#9ccc65"/>' +
+          '<path d="M14 43c0-12 10-21 22-21s22 9 22 21-10 18-22 18-22-6-22-18z" fill="#5cb85c"/>' +
+          '<path d="M36 43c8 0 15 3 15 9 0 5-7 8-15 8s-15-3-15-8c0-6 7-9 15-9z" fill="#84d184"/>' +
+          '<circle cx="27" cy="35" r="3.6" fill="#22331f" stroke="none"/><circle cx="45" cy="35" r="3.6" fill="#22331f" stroke="none"/>' +
+          '<circle cx="28.4" cy="33.6" r="1.2" fill="#fff" stroke="none"/><circle cx="46.4" cy="33.6" r="1.2" fill="#fff" stroke="none"/>' +
+          '<path d="M30 51c3.2 3 8.8 3 12 0" fill="none"/></g></svg>' +
       '<div class="dash-stats">' +
         '<div class="stat"><em>⭐</em><b id="dashStars">0</b><small>모은 별</small></div>' +
         '<div class="stat"><em>🌞</em><b id="dashToday">0</b><small>오늘 딴 별</small></div>' +
@@ -1097,6 +1105,11 @@ function buildHome(){
 function shortLabel(it){
   const parts = String(it.label || '').split(' · ');
   return parts[parts.length - 1];
+}
+function nextTitle(it){
+  const t = shortLabel(it);
+  if(['hg', 'hg2', 'hg3', 'hg4', 'abc'].indexOf(it.area) >= 0) return t + ' 쓰기';
+  return t;
 }
 function nextItem(){
   for(let i = 0; i < PRIORITY.length; i++){
@@ -1232,7 +1245,7 @@ function refresh(){
     const it = nextItem();
     if(it){
       nc.innerHTML = '<span class="nem">' + (AREAS[it.area] ? AREAS[it.area].emoji : '⭐') + '</span>' +
-        '<span class="ntx"><small>이어서 하기 · ' + esc((AREAS[it.area] && AREAS[it.area].name) || '') + '</small><b>' + esc(shortLabel(it)) + '</b></span>' +
+        '<span class="ntx"><small>이어서 하기 · ' + esc((AREAS[it.area] && AREAS[it.area].name) || '') + '</small><b>' + esc(nextTitle(it)) + '</b></span>' +
         '<span class="ngo">시작</span>';
     }else{
       nc.innerHTML = '<span class="nem">🏆</span><span class="ntx"><small>완주</small><b>모든 별을 다 모았어요!</b></span><span class="ngo">축하</span>';

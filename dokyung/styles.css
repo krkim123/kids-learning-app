@@ -658,3 +658,11 @@ button.volmini{font-family:var(--font-title)}
 .certchip b{font-size:15px;font-weight:400;color:var(--ink)}
 .certchip.on{background:var(--green);border-color:var(--green-d);color:#fff;box-shadow:0 2px 0 var(--green-d)}
 .certchip.on b{color:#fff}
+
+/* 히어로 장식 공룡 (넓은 화면) */
+.hero-dino{display:none}
+@media (min-width:900px){
+  .dash-hero{grid-template-columns:auto minmax(0,1fr) auto}
+  .hero-dino{display:block;grid-column:3;grid-row:1 / span 2;width:150px;height:150px;justify-self:end;align-self:center;filter:drop-shadow(0 4px 0 rgba(59,47,34,.12));opacity:.95}
+  .dash-stats{grid-column:2}
+}
