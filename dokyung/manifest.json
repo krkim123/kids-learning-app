@@ -1,0 +1,46 @@
+{
+  "id": "/kids-learning-app/dokyung/",
+  "name": "도경이 놀이 학습지",
+  "short_name": "도경이 학습지",
+  "description": "도경이를 위한 한글·수·영어·탐구 놀이 학습지. 1~10권 워크북을 태블릿에서 터치와 S펜으로 풀어요.",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#FFFDF7",
+  "theme_color": "#4CAF50",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "한글 쓰기",
+      "short_name": "한글",
+      "description": "낱말 따라쓰기와 받침 낱말",
+      "url": "./?tab=hangeul",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "숫자 놀이",
+      "short_name": "숫자",
+      "description": "세기·덧셈·뺄셈·우리 돈",
+      "url": "./?tab=number",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "미로 놀이",
+      "short_name": "미로",
+      "description": "미로 6개와 스티커판",
+      "url": "./?tab=maze",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
