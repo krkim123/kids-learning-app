@@ -1,0 +1,361 @@
+/* ==========================================================================
+   별콩이(도경소빈의 요정 교실) — 토도 스타일 오리지널 디자인 오버라이드 초안
+   파일 위치(제안): css/todo-style.css
+   로드 순서: index.html에서 css/style.css "다음"에 <link> 한 줄 추가
+             <link rel="stylesheet" href="css/style.css">
+             <link rel="stylesheet" href="css/todo-style.css">
+   원칙:
+   - 이 파일은 CSS만 바꾼다. JS 파일, 클래스명, 함수명, 데이터, HTML 구조를 바꾸지 않는다.
+   - 토도 앱의 코드·에셋·이미지·문구를 복사하지 않았다. 일반적인 토도 스타일
+     (깔끔한 배경, 큰 터치 영역, 둥근 카드, 단계별 경로)만을 참고한 오리지널이다.
+   - 기존 css/style.css는 1단계에서 손대지 않는다. 이 파일이 나중에 오는 규칙으로
+     덮어쓴다. 2단계(정리)에서만 style.css의 중복·사망 코드를 제거한다.
+   - 카테고리 색상은 js/data.js의 CATEGORIES.color를 그대로 쓴다.
+     한글 #FF8A65 / 영어 #42A5F5 / 숫자 #66BB6A / 수학 #FFA726
+     (JS가 --qp-color, --stage-color 인라인 변수로 이미 넘겨준다.)
+   ========================================================================== */
+
+/* ---------- 1. 토큰: 단 하나의 진실 ---------- */
+:root {
+  /* 배경/표면 — 기존에는 --bg가 5번 재정의됐다. 이제 하나로 통일한다. */
+  --todo-bg: #fff9f2;
+  --todo-surface: #ffffff;
+  --todo-surface-soft: #fff3e8;
+  --todo-line: #eadfd3;
+  --todo-line-strong: #d9c9b8;
+
+  /* 텍스트 — 최종 :root의 #22324f를 계승한다. 보라 텍스트(#5D3B73)는 폐기한다. */
+  --todo-ink: #22324f;
+  --todo-ink-soft: #44546e;
+  --todo-muted: #6b7a90;
+
+  /* 액센트 — 카테고리 색상과 충돌하지 않는 중립 주황(기존 최종 --primary #ff5c3e 계승).
+     텍스트에는 쓰지 않고, 버튼 채움·진행 표시용으로만 쓴다. */
+  --todo-primary: #ff5c3e;
+  --todo-primary-dark: #e04a2e;
+  --todo-primary-soft: #ffe9e2;
+
+  /* 정답/오답 — 기존 JS/CSS와 같은 계열을 유지한다(로직의 상태 클래스를 그대로 쓴다). */
+  --todo-ok: #2e9e5b;
+  --todo-ok-soft: #ddf3e4;
+  --todo-bad: #d64545;
+  --todo-bad-soft: #ffe3e3;
+  --todo-star: #ffb020;
+
+  /* 형태 — 8pt 그리드, 반지름 3단계로 통일한다. */
+  --todo-r-sm: 14px;
+  --todo-r-md: 20px;
+  --todo-r-lg: 28px;
+  --todo-gap: 12px;
+  --todo-gap-lg: 16px;
+  --todo-touch: 56px;          /* 유아용 주요 터치 최소 높이 */
+  --todo-touch-sm: 48px;       /* 탭바·보조 버튼 최소 높이 */
+
+  /* 그림자 — 기존의 "9px 아래 받침 + 큰 블러" 3단 그림자를 1단 부드러운 그림자로 바꾼다. */
+  --todo-shadow: 0 2px 0 rgba(34, 50, 79, 0.06), 0 10px 24px rgba(34, 50, 79, 0.08);
+  --todo-shadow-press: 0 1px 0 rgba(34, 50, 79, 0.06), 0 4px 10px rgba(34, 50, 79, 0.10);
+
+  /* 폰트 — index.html이 실제로 불러오는 4개 중 3개만 쓴다.
+     Jua(한글 제목·큰 숫자), Baloo 2(영문·숫자), Gowun Dodum(본문).
+     Fredoka는 제목 보조로만 쓰고, Pretendard는 불러오지 않으므로 참조하지 않는다. */
+  --todo-font-display: 'Jua', 'Baloo 2', 'Noto Sans KR', sans-serif;
+  --todo-font-body: 'Gowun Dodum', 'Noto Sans KR', sans-serif;
+  --todo-font-num: 'Baloo 2', 'Jua', sans-serif;
+}
+
+/* 테마(body.theme-pink/purple/blue/green)가 --primary를 덮어쓰는 문제를 막는다.
+   프로필 테마는 유지하되, 이 파일의 토큰이 우선하도록 body 레벨에서 다시 고정한다. */
+body {
+  background: var(--todo-bg) !important; /* style.css의 radial-gradient 배경을 끈다 */
+  color: var(--todo-ink);
+  font-family: var(--todo-font-body);
+}
+
+/* ---------- 2. 공통 뼈대 ---------- */
+.screen { background: var(--todo-bg); }
+
+.home-container,
+.category-detail-container,
+.learn-container,
+.game-select-container,
+.reward-container,
+.attendance-container,
+.parent-container,
+.result-container {
+  width: min(720px, 100%);   /* 기존 1080~1160px → 유아용 한 손 화면에 맞춤 */
+  padding: 16px 16px 28px;
+  gap: var(--todo-gap-lg);
+}
+
+/* 섹션 제목: 작고 진하게, 한 화면에 1개 메시지만 */
+.home-section-title,
+.stage-section-title,
+.reward-section-title,
+.learn-title {
+  font-family: var(--todo-font-display);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--todo-ink);
+  letter-spacing: 0;
+  margin-bottom: 10px;
+}
+
+/* 모든 섹션 카드: 흰 카드 + 얇은 선 + 부드러운 그림자 1개로 통일 */
+.home-section,
+.today-card,
+.mission-card,
+.mission-summary-card,
+.parent-settings,
+.parent-usage-card {
+  background: var(--todo-surface);
+  border: 1px solid var(--todo-line);
+  border-radius: var(--todo-r-lg);
+  box-shadow: var(--todo-shadow);
+}
+
+/* 버튼 공통: 최소 높이 56px, 눌림은 translateY 1px + 그림자 축소만 */
+.btn-primary,
+.stage-game-btn {
+  min-height: var(--todo-touch);
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--todo-primary);
+  color: #fff;
+  font-family: var(--todo-font-display);
+  font-size: 1.05rem;
+  box-shadow: var(--todo-shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.btn-primary:active,
+.stage-game-btn:active { transform: translateY(1px) scale(0.99); box-shadow: var(--todo-shadow-press); }
+
+.btn-secondary {
+  min-height: var(--todo-touch-sm);
+  border-radius: 999px;
+  border: 2px solid var(--todo-line-strong);
+  background: var(--todo-surface);
+  color: var(--todo-ink);
+}
+
+/* 뒤로 버튼: 48px 원형, 테두리 1px */
+.btn-back {
+  width: var(--todo-touch-sm);
+  height: var(--todo-touch-sm);
+  border: 1px solid var(--todo-line-strong);
+  background: var(--todo-surface);
+  box-shadow: var(--todo-shadow);
+}
+
+/* ---------- 3. 헤더 + 하단 탭바 ---------- */
+.app-header {
+  height: 56px;
+  background: rgba(255, 249, 242, 0.96);
+  border-bottom: 1px solid var(--todo-line);
+  box-shadow: none;
+}
+
+.tab-bar {
+  height: 68px;
+  background: var(--todo-surface);
+  border-top: 1px solid var(--todo-line);
+  box-shadow: 0 -4px 16px rgba(34, 50, 79, 0.06);
+}
+.tab-btn {
+  min-width: 52px;
+  min-height: var(--todo-touch-sm);
+  color: var(--todo-muted);
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+.tab-btn.active { color: var(--todo-primary); }
+.tab-btn.active .tab-icon { animation: none; } /* 기존 tabBounce 제거: 탭 이동 시 흔들림 방지 */
+.tab-icon { font-size: 1.5rem; }
+.tab-label { font-size: 0.75rem; font-weight: 700; }
+
+/* ---------- 4. 홈: 오늘 할 일 + 카테고리 2×2 ---------- */
+.today-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: var(--todo-gap);
+  padding: 14px;
+}
+.today-card-icon {
+  width: 52px; height: 52px;
+  border-radius: var(--todo-r-md);
+  border: 1px solid var(--todo-line);
+  background: var(--todo-surface-soft);
+  font-size: 1.6rem;
+}
+.today-card-name { font-family: var(--todo-font-display); font-size: 1.05rem; color: var(--todo-ink); }
+.today-card-sub { color: var(--todo-muted); font-size: 0.85rem; }
+
+/* 빠른 실행 카드: 카테고리 색상은 --qp-color(인라인)를 테두리·아이콘 배경으로만 쓴다 */
+.quick-play-card {
+  min-height: 124px;
+  padding: 16px 10px;
+  border: 2px solid var(--qp-color, var(--todo-line-strong));
+  border-radius: var(--todo-r-lg);
+  background: var(--todo-surface);
+  box-shadow: var(--todo-shadow);
+  gap: 6px;
+}
+.quick-play-card:active { transform: scale(0.97); box-shadow: var(--todo-shadow-press); }
+.qp-icon { font-size: 2rem; }
+.qp-name { font-family: var(--todo-font-display); font-size: 1rem; color: var(--todo-ink); }
+
+/* ---------- 5. 카테고리: 단계별 학습 경로(지그재그) ---------- */
+/* JS는 .stages-list를 세로 목록으로 만든다. DOM 순서는 그대로 두고,
+   CSS nth-child로 좌우를 번갈아 밀어 "길"처럼 보이게 한다. */
+.stages-list { gap: 8px; position: relative; }
+.stages-list::before { /* 경로 점선: 카드 뒤, 왼쪽에서 28px 지점 */
+  content: "";
+  position: absolute; left: 27px; top: 24px; bottom: 24px;
+  border-left: 3px dashed var(--todo-line-strong);
+}
+.stage-card {
+  position: relative;
+  margin-left: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--todo-line);
+  border-radius: var(--todo-r-lg);
+  background: var(--todo-surface);
+  box-shadow: var(--todo-shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.stage-card:nth-child(even) { margin-left: 56px; } /* 지그재그: 짝수 단계만 오른쪽으로 */
+.stage-card:active:not(.locked) { transform: scale(0.98); box-shadow: var(--todo-shadow-press); }
+
+/* 단계 번호 원: 56px, 카테고리 색(--stage-color) 채움. 글자는 흰색 굵게. */
+.stage-number {
+  width: 56px; height: 56px;
+  font-family: var(--todo-font-num);
+  font-size: 1.35rem;
+  background: var(--stage-color, var(--todo-primary));
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+.stage-name { font-family: var(--todo-font-display); font-size: 1.1rem; color: var(--todo-ink); }
+.stage-subtitle { color: var(--todo-muted); font-size: 0.88rem; }
+
+/* 완료: 왼쪽 선을 초록으로, 번호 원을 초록으로. 잠금: 회색 + 자물쇠만 남긴다. */
+.stage-card.complete { border-left: 4px solid var(--todo-ok); }
+.stage-card.complete .stage-number { background: var(--todo-ok); }
+.stage-card.locked { opacity: 1; filter: grayscale(0.7); background: #faf6f1; }
+.stage-card.locked .stage-number { background: #c9c2b8; }
+.stage-card.locked .stage-name,
+.stage-card.locked .stage-subtitle { color: var(--todo-muted); }
+
+/* 현재 단계: JS가 별도 클래스를 주지 않으므로, "다음에 할 단계"는
+   .complete가 아닌 첫 번째 잠금 해제 카드로 보인다. 별도 표시가 필요하면
+   learn.js에서 클래스 추가가 필요하므로 1단계에서는 펄스를 넣지 않는다. */
+
+/* 진행률 링: 크기·색만 정리하고, SVG 구조와 stroke-dasharray 로직은 건드리지 않는다 */
+.stage-progress-ring { width: 48px; height: 48px; }
+.stage-ring-bg { stroke: #eee5da; }
+.stage-ring-text { font-family: var(--todo-font-num); font-size: 0.65rem; color: var(--todo-ink); }
+
+/* ---------- 6. 학습·게임: 큰 글자, 큰 선택지 ---------- */
+.learn-container { gap: var(--todo-gap-lg); }
+
+.learn-card {
+  border: 1px solid var(--todo-line);
+  border-radius: var(--todo-r-lg);
+  background: var(--todo-surface);
+  box-shadow: var(--todo-shadow);
+  padding: 24px 16px;
+  text-align: center;
+}
+/* 학습 카드의 큰 글자는 실제 클래스명이 .card-char다.
+   단, 크기는 프로필 설정(profile.fontSize)이 인라인 style로 정하므로
+   CSS에서 font-size를 덮지 않는다. 폰트·색·줄간격만 정리한다. */
+.learn-card .card-char {
+  font-family: var(--todo-font-display);
+  line-height: 1.1;
+  color: var(--todo-ink);
+}
+.learn-card .card-word {
+  font-family: var(--todo-font-display);
+  font-size: 1.3rem;
+  color: var(--todo-ink);
+}
+.learn-card .card-pronunciation { color: var(--todo-muted); font-size: 0.9rem; }
+.learn-card .card-emoji { font-size: 2rem; }
+
+/* 퀴즈 선택지: 2열, 최소 높이 72px, 테두리 2px */
+.quiz-choice {
+  min-height: 72px;
+  padding: 14px 12px;
+  border: 2px solid var(--todo-line-strong);
+  border-radius: var(--todo-r-md);
+  background: var(--todo-surface);
+  box-shadow: var(--todo-shadow);
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+.quiz-choice:active:not(:disabled) { transform: scale(0.97); }
+.choice-char { font-family: var(--todo-font-display); font-size: 1.5rem; color: var(--todo-ink); }
+
+/* 정답/오답: 기존 클래스(.correct/.wrong)와 애니메이션명을 그대로 쓴다.
+   배경만 연한 틴트로 바꾸고, 테두리를 진하게 한다. */
+.quiz-choice.correct { background: var(--todo-ok-soft); border-color: var(--todo-ok); }
+.quiz-choice.wrong { background: var(--todo-bad-soft); border-color: var(--todo-bad); }
+.quiz-choice:disabled { opacity: 0.55; }
+.quiz-emoji { font-size: 64px; }
+.quiz-word { font-family: var(--todo-font-display); font-size: 1.4rem; color: var(--todo-ink); }
+
+/* 게임 모드 카드: 홈의 quick-play-card와 같은 규칙 */
+.game-mode-card {
+  border: 1px solid var(--todo-line);
+  border-radius: var(--todo-r-lg);
+  background: var(--todo-surface);
+  box-shadow: var(--todo-shadow);
+}
+.game-mode-name { font-family: var(--todo-font-display); color: var(--todo-ink); }
+.game-mode-desc { color: var(--todo-muted); }
+
+/* ---------- 7. 보상·출석·부모: 표는 그대로, 카드만 정리 ---------- */
+.reward-container .home-section,
+.attendance-container .home-section,
+.parent-container .home-section {
+  border: 1px solid var(--todo-line);
+  border-radius: var(--todo-r-lg);
+  background: var(--todo-surface);
+  box-shadow: var(--todo-shadow);
+}
+/* 별/스티커/배지 그리드는 기존 레이아웃을 유지하고, 섹션 카드 배경만 통일한다.
+   (별도 스티커/배지 카드 클래스는 새로 만들지 않는다) */
+
+/* ---------- 8. 스플래시: 그라데이션 3색 → 단색 + 큰 타이틀 ---------- */
+.splash-content {
+  background: var(--todo-primary);
+}
+.splash-title {
+  font-family: var(--todo-font-display);
+  font-size: 2.4rem;
+  color: #fff;
+  text-shadow: none;
+}
+.splash-fairy { font-size: 72px; }
+
+/* ---------- 9. 움직임·접근성 ---------- */
+/* 기존 31개 keyframes 중 이 파일이 새로 만드는 것은 없다.
+   과한 float/sparkle는 유지하지 않고, prefers-reduced-motion에서는 전부 끈다. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- 10. 반응형: 작은 폰·큰 화면 ---------- */
+@media (max-width: 380px) {
+  .home-container,
+  .category-detail-container,
+  .learn-container { padding: 12px 12px 24px; }
+  .stage-card:nth-child(even) { margin-left: 32px; } /* 작은 화면에서는 지그재그 폭 축소 */
+  .stage-number { width: 48px; height: 48px; font-size: 1.2rem; }
+  .stages-list::before { left: 23px; }
+}
+@media (min-width: 768px) {
+  .home-container { width: min(760px, 100%); }
+  .quiz-choices.choices-2,
+  .quiz-choices.choices-4 { gap: 14px; }
+}
